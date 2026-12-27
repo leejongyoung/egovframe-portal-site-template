@@ -17,6 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import egovframework.com.cmm.util.EgovOwnerAuthUtil;
 import egovframework.com.cmm.EgovMessageSource;
 import egovframework.com.cmm.annotation.RequireAdmin;
 import egovframework.com.cmm.LoginVO;
@@ -29,28 +30,21 @@ import egovframework.let.cop.bbs.service.BoardMasterVO;
 import egovframework.let.cop.bbs.service.BoardVO;
 import egovframework.let.cop.bbs.service.EgovBBSAttributeManageService;
 import egovframework.let.cop.bbs.service.EgovBBSManageService;
-import egovframework.let.cop.bbs.util.EgovBBSAuthUtil;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 /**
  * 게시물 관리를 위한 컨트롤러 클래스
- * @author 공통 서비스 개발팀 이삼섭
- * @since 2009.03.19
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
+ * 2009.03.19 이삼섭 최초 생성
+ * 2009.06.29 한성곤 2단계 기능 추가 (댓글관리, 만족도조사)
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
  *
- *   수정일      수정자          수정내용
- *  -------    --------    ---------------------------
- *  2009.03.19  이삼섭          최초 생성
- *  2009.06.29  한성곤	       2단계 기능 추가 (댓글관리, 만족도조사)
- *  2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- *  </pre>
+ * @author 공통 서비스 개발팀 이삼섭
+ * @since 2009.03.19
  */
 @Controller
 public class EgovBBSAdminManageController {
@@ -75,9 +69,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * XSS 방지 처리.
-	 *
-	 * @param data
-	 * @return
 	 */
 	protected String unscript(String data) {
 		if (data == null || data.trim().equals("")) {
@@ -106,11 +97,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물에 대한 목록을 조회한다.
-	 *
-	 * @param boardVO
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@GetMapping("/cop/bbs/admin/selectBoardList.do")
@@ -136,9 +122,7 @@ public class EgovBBSAdminManageController {
 		
 		BoardMasterVO master = bbsAttrbService.selectBBSMasterInf(vo);
 		
-		//-------------------------------
 		// 방명록이면 방명록 URL로 forward
-		//-------------------------------
 		if (master.getBbsTyCode().equals("BBST04")) {
 			return "forward:/cop/bbs/selectGuestList.do";
 		}
@@ -162,9 +146,7 @@ public class EgovBBSAdminManageController {
 
 		paginationInfo.setTotalRecordCount(totCnt);
 
-		//-------------------------------
 		// 기본 BBS template 지정
-		//-------------------------------
 		if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 			master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -181,11 +163,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물에 대한 상세 정보를 조회한다.
-	 *
-	 * @param boardVO
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@GetMapping("/cop/bbs/admin/selectBoardArticle.do")
@@ -207,11 +184,9 @@ public class EgovBBSAdminManageController {
 		model.addAttribute("result", vo);
 
 		model.addAttribute("sessionUniqId", user.getUniqId());
-		// 관리자는 무조건 수정/삭제 버튼 노출
-		model.addAttribute("modifyAt", EgovBBSAuthUtil.canShowModifyButtons(vo, user) ? "Y" : "N");
-		//----------------------------
+		// 수정/삭제 버튼은 등록자 본인에게만 노출
+		model.addAttribute("modifyAt", EgovOwnerAuthUtil.ownerAt(vo == null ? null : vo.getFrstRegisterId()));
 		// template 처리 (기본 BBS template 지정  포함)
-		//----------------------------
 		BoardMasterVO master = new BoardMasterVO();
 
 		master.setBbsId(boardVO.getBbsId());
@@ -230,11 +205,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물 등록을 위한 등록페이지로 이동한다.
-	 *
-	 * @param boardVO
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@GetMapping("/cop/bbs/admin/addBoardArticle.do")
@@ -256,9 +226,7 @@ public class EgovBBSAdminManageController {
 			model.addAttribute("bdMstr", bdMstr);
 		}
 
-		//----------------------------
 		// 기본 BBS template 지정
-		//----------------------------
 		if (bdMstr.getTmplatCours() == null || bdMstr.getTmplatCours().equals("")) {
 			bdMstr.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -271,12 +239,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물을 등록한다.
-	 *
-	 * @param boardVO
-	 * @param board
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@PostMapping("/cop/bbs/admin/insertBoardArticle.do")
@@ -299,9 +261,7 @@ public class EgovBBSAdminManageController {
 
 			model.addAttribute("bdMstr", master);
 
-			//----------------------------
 			// 기본 BBS template 지정
-			//----------------------------
 			if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 				master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 			}
@@ -343,11 +303,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물에 대한 답변 등록을 위한 등록페이지로 이동한다.
-	 *
-	 * @param boardVO
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@GetMapping("/cop/bbs/admin/addReplyBoardArticle.do")
@@ -370,9 +325,7 @@ public class EgovBBSAdminManageController {
 		model.addAttribute("bdMstr", master);
 		model.addAttribute("result", boardVO);
 
-		//----------------------------
 		// 기본 BBS template 지정
-		//----------------------------
 		if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 			master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -385,12 +338,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물에 대한 답변을 등록한다.
-	 *
-	 * @param boardVO
-	 * @param board
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@PostMapping("/cop/bbs/admin/replyBoardArticle.do")
@@ -414,9 +361,7 @@ public class EgovBBSAdminManageController {
 			model.addAttribute("bdMstr", master);
 			model.addAttribute("result", boardVO);
 
-			//----------------------------
 			// 기본 BBS template 지정
-			//----------------------------
 			if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 				master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 			}
@@ -462,12 +407,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물 수정을 위한 수정페이지로 이동한다.
-	 *
-	 * @param boardVO
-	 * @param vo
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@GetMapping("/cop/bbs/admin/forUpdateBoardArticle.do")
@@ -492,12 +431,13 @@ public class EgovBBSAdminManageController {
 			bdvo = bbsMngService.selectBoardArticle(boardVO);
 		}
 
+		// 등록자 본인만 수정 가능
+		EgovOwnerAuthUtil.assertOwner(bdvo.getFrstRegisterId());
+
 		model.addAttribute("result", bdvo);
 		model.addAttribute("bdMstr", bmvo);
 
-		//----------------------------
 		// 기본 BBS template 지정
-		//----------------------------
 		if (bmvo.getTmplatCours() == null || bmvo.getTmplatCours().equals("")) {
 			bmvo.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -510,12 +450,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물에 대한 내용을 수정한다.
-	 *
-	 * @param boardVO
-	 * @param board
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@PostMapping("/cop/bbs/admin/updateBoardArticle.do")
@@ -528,6 +462,8 @@ public class EgovBBSAdminManageController {
 
 		// 기존 게시글의 첨부파일 ID를 조회
 		BoardVO existingBoard = bbsMngService.selectBoardArticle(boardVO);
+		// 등록자 본인만 수정 가능
+		EgovOwnerAuthUtil.assertOwner(existingBoard == null ? null : existingBoard.getFrstRegisterId());
 		String atchFileId = existingBoard.getAtchFileId();
 
 		// null 처리
@@ -598,12 +534,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물에 대한 내용을 삭제한다.
-	 *
-	 * @param boardVO
-	 * @param board
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@PostMapping("/cop/bbs/admin/deleteBoardArticle.do")
@@ -612,6 +542,10 @@ public class EgovBBSAdminManageController {
 
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
+
+		// 등록자 본인만 삭제 가능
+		BoardVO existingBoard = bbsMngService.selectBoardArticle(boardVO);
+		EgovOwnerAuthUtil.assertOwner(existingBoard == null ? null : existingBoard.getFrstRegisterId());
 
 		if (isAuthenticated) {
 			board.setLastUpdusrId(user.getUniqId());

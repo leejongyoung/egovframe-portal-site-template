@@ -2,6 +2,7 @@ package egovframework.let.uss.olp.qri.web;
 
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.egovframe.rte.fdl.property.EgovPropertyService;
 import org.egovframe.rte.fdl.security.userdetails.util.EgovUserDetailsHelper;
@@ -34,21 +35,14 @@ import jakarta.validation.Valid;
 
 /**
  * 설문조사 Controller Class 구현
- * 
+ *
+ * <pre>
+ * 2009.03.20 장동한 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
+ *
  * @author 공통서비스 장동한
  * @since 2009.03.20
- * @version 1.0
- * @see
- *
- *      <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.20  장동한          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- *      </pre>
  */
 @Controller
 public class EgovQustnrRespondInfoController {
@@ -75,27 +69,18 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 설문템플릿을 적용한다.
 	 * 
-	 * @param searchVO
-	 * @param request
-	 * @param commandMap
-	 * @param model
 	 * @return "/uss/olp/mgt/template/template"
 	 */
 	@RequestMapping(value = "/uss/olp/qri/template/template.do")
 	public String EgovQustnrRespondInfoManageTemplate(@ModelAttribute("searchVO") ComDefaultVO searchVO,
 			HttpServletRequest request, @RequestParam Map<String, Object> commandMap, ModelMap model) {
 
-		// templateUrl이 검증 없이 Spring 뷰네임으로 그대로 반환되면 forward:/redirect: 접두사를 통해
-		// WEB-INF 내부 자원 열람이나 FORWARD 기반 보안 필터 우회로 이어질 수 있으므로,
-		// 애플리케이션의 설문템플릿 뷰 네임스페이스 내부 값만 허용한다.
+		// templateUrl 은 설문템플릿 뷰 네임스페이스의 허용 형식과 일치하는 값만 사용 (경로 조작·뷰 접두사 우회 방지)
 		String sTemplateUrl = (String) commandMap.get("templateUrl");
 		if (!isSafeTemplateView(sTemplateUrl)) {
 			sTemplateUrl = DEFAULT_TEMPLATE_VIEW;
 		}
 
-		// log.debug("qestnrId=>" + commandMap.get("qestnrId"));
-		// log.debug("qestnrTmplatId=>" + commandMap.get("qestnrTmplatId"));
-		// log.debug("templateUrl=>" + commandMap.get("templateUrl"));
 
 		// 설문템플릿정보
 		model.addAttribute("QustnrTmplatManage", egovQustnrRespondInfoService.selectQustnrTmplatManage(commandMap));
@@ -123,10 +108,7 @@ public class EgovQustnrRespondInfoController {
 		model.addAttribute("qestnrStatistic2",
 				egovQustnrRespondInfoService.selectQustnrRespondInfoManageStatistics2(commandMap));
 
-		// 이전 주소
-		// Referer 헤더는 요청자가 임의로 조작할 수 있으므로, JS 문자열(location.href)로 그대로
-		// 출력해도 안전한 내부 상대경로인 경우에만 노출한다. javascript:/data: 등 스킴이나
-		// 외부 URL은 차단하여 반사형 XSS·오픈 리다이렉트를 방지한다.
+		// 이전 주소 : 내부 상대경로만 허용 (XSS·오픈 리다이렉트 방지)
 		model.addAttribute("returnUrl", sanitizeReturnUrl(request.getHeader("REFERER")));
 
 		return sTemplateUrl;
@@ -135,10 +117,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 설문조사 전체 통계를 조회한다.
 	 * 
-	 * @param searchVO
-	 * @param request
-	 * @param commandMap
-	 * @param model
 	 * @return "/uss/olp/qnn/EgovQustnrRespondInfoManageStatistics"
 	 */
 	@RequestMapping(value = "/uss/olp/qnn/EgovQustnrRespondInfoManageStatistics.do")
@@ -170,10 +148,7 @@ public class EgovQustnrRespondInfoController {
 		model.addAttribute("qestnrStatistic2",
 				egovQustnrRespondInfoService.selectQustnrRespondInfoManageStatistics2(commandMap));
 
-		// 이전 주소
-		// Referer 헤더는 요청자가 임의로 조작할 수 있으므로, JS 문자열(location.href)로 그대로
-		// 출력해도 안전한 내부 상대경로인 경우에만 노출한다. javascript:/data: 등 스킴이나
-		// 외부 URL은 차단하여 반사형 XSS·오픈 리다이렉트를 방지한다.
+		// 이전 주소 : 내부 상대경로만 허용 (XSS·오픈 리다이렉트 방지)
 		model.addAttribute("returnUrl", sanitizeReturnUrl(request.getHeader("REFERER")));
 
 		return sLocationUrl;
@@ -182,11 +157,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 설문조사(설문등록) 목록을 조회한다.
 	 * 
-	 * @param searchVO
-	 * @param request
-	 * @param response
-	 * @param commandMap
-	 * @param model
 	 * @return "/uss/olp/qnn/EgovQustnrRespondInfoManageList"
 	 */
 	@RequestMapping(value = "/uss/olp/qnn/EgovQustnrRespondInfoManageList.do")
@@ -226,9 +196,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 설문조사(설문등록)를 등록한다.
 	 * 
-	 * @param searchVO
-	 * @param commandMap
-	 * @param model
 	 * @return "/uss/olp/qnn/EgovQustnrRespondInfoManageRegist"
 	 */
 	@RequestMapping(value = "/uss/olp/qnn/EgovQustnrRespondInfoManageRegist.do")
@@ -250,17 +217,14 @@ public class EgovQustnrRespondInfoController {
 		String sLocationUrl = "/uss/olp/qnn/EgovQustnrRespondInfoManageRegist";
 
 		String sCmd = commandMap.get("cmd") == null ? "" : (String) commandMap.get("cmd");
-		// log.info("cmd =>" + sCmd);
 
 		// 성별코드조회
 		ComDefaultCodeVO voComCode = new ComDefaultCodeVO();
 		voComCode.setCodeId("COM014");
-		// List listComCode = cmmUseService.selectCmmCodeDetail(voComCode);
 		model.addAttribute("comCode014", cmmUseService.selectCmmCodeDetail(voComCode));
 
 		// 직업코드조회
 		voComCode.setCodeId("COM034");
-		// listComCode = cmmUseService.selectCmmCodeDetail(voComCode);
 		model.addAttribute("comCode034", cmmUseService.selectCmmCodeDetail(voComCode));
 
 		if (sCmd.equals("save")) {
@@ -301,7 +265,6 @@ public class EgovQustnrRespondInfoController {
 						} else {
 							String[] arrVal = (String[]) commandMap.get(key);
 							for (int g = 0; g < arrVal.length; g++) {
-								// ("QQESTN arr :" + arrVal[g]);
 								QustnrRespondInfoVO qustnrRespondInfoVO = new QustnrRespondInfoVO();
 
 								qustnrRespondInfoVO.setQestnrTmplatId((String) commandMap.get("qestnrTmplatId"));
@@ -403,11 +366,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 응답자결과(설문조사) 목록을 조회한다.
 	 * 
-	 * @param searchVO
-	 * @param request
-	 * @param commandMap
-	 * @param qustnrRespondInfoVO
-	 * @param model
 	 * @return "/uss/olp/qri/EgovQustnrRespondInfoList"
 	 */
 	@RequestMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoList.do")
@@ -467,12 +425,6 @@ public class EgovQustnrRespondInfoController {
 
 	/**
 	 * 응답자결과(설문조사) 목록을 상세조회 조회한다.
-	 * 
-	 * @param searchVO
-	 * @param qustnrRespondInfoVO
-	 * @param commandMap
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoDetail.do")
 	public String EgovQustnrRespondInfoDetail(@ModelAttribute("searchVO") ComDefaultVO searchVO,
@@ -493,9 +445,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 응답자결과(설문조사)를 삭제한다.
 	 *
-	 * @param searchVO
-	 * @param qustnrRespondInfoVO
-	 * @param model
 	 * @return "redirect:/uss/olp/qri/EgovQustnrRespondInfoList.do"
 	 */
 	@PostMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoDelete.do")
@@ -517,8 +466,6 @@ public class EgovQustnrRespondInfoController {
 
 	/**
 	 * 응답자결과(설문조사)의 소유자(또는 관리자)만 접근할 수 있도록 검증한다 (IDOR 방지).
-	 *
-	 * @param qustnrRespondInfoVO
 	 */
 	private void assertCanAccessRespondInfo(QustnrRespondInfoVO qustnrRespondInfoVO) {
 		String ownerId = egovQustnrRespondInfoService.selectFrstRegisterIdByRespondId(qustnrRespondInfoVO);
@@ -530,12 +477,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 응답자결과(설문조사)를 수정한다.
 	 * 
-	 * @param searchVO
-	 * @param commandMap
-	 * @param request
-	 * @param qustnrRespondInfoVO
-	 * @param bindingResult
-	 * @param model
 	 * @return "/uss/olp/qri/EgovQustnrRespondInfoModify"
 	 */
 	@RequestMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoModify.do")
@@ -593,12 +534,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 응답자결과(설문조사)를 등록한다.
 	 * 
-	 * @param searchVO
-	 * @param commandMap
-	 * @param request
-	 * @param qustnrRespondInfoVO
-	 * @param bindingResult
-	 * @param model
 	 * @return "/uss/olp/qri/EgovQustnrRespondInfoRegist"
 	 */
 	@RequestMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoRegist.do")
@@ -651,21 +586,23 @@ public class EgovQustnrRespondInfoController {
 	private static final String DEFAULT_TEMPLATE_VIEW = "/uss/olp/qri/template/template";
 
 	/**
-	 * templateUrl이 forward:/redirect: 등 뷰 접두사나 콜론(스킴), 상위 경로 이동 없이
-	 * 설문템플릿 뷰 네임스페이스 내부를 가리키는 값인지 검증한다.
+	 * 허용하는 설문템플릿 뷰 이름 형식.
+	 * 설문템플릿 뷰 네임스페이스 아래에서 영문자·숫자·밑줄·하이픈으로만 이루어진 경로 조각만 허용한다.
+	 * 점(.), 퍼센트(%), 물음표(?), 샵(#), 세미콜론(;), 역슬래시, 콜론(:) 등은 허용 문자에 없으므로
+	 * 상위 경로 이동(.., %2e%2e), 뷰 접두사(forward:/redirect:), 접미사(.jsp) 무력화(?)가 모두 차단된다.
+	 */
+	private static final Pattern SAFE_TEMPLATE_VIEW = Pattern
+			.compile("^/uss/olp/(?:qri|mgt)/template/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$");
+
+	/**
+	 * templateUrl이 설문템플릿 뷰 네임스페이스 내부의 JSP 뷰를 가리키는 값인지 검증한다.
+	 * 금지 문자를 찾는 방식이 아니라 허용 형식과 전체가 일치할 때만 통과시킨다.
 	 *
 	 * @param viewName 검증할 뷰 이름
 	 * @return 안전한 내부 템플릿 뷰이면 true
 	 */
-	private boolean isSafeTemplateView(String viewName) {
-		if (viewName == null) {
-			return false;
-		}
-		String trimmed = viewName.trim();
-		if (trimmed.isEmpty() || trimmed.contains(":") || trimmed.contains("..")) {
-			return false;
-		}
-		return trimmed.startsWith("/uss/olp/qri/template/") || trimmed.startsWith("/uss/olp/mgt/template/");
+	static boolean isSafeTemplateView(String viewName) {
+		return viewName != null && SAFE_TEMPLATE_VIEW.matcher(viewName).matches();
 	}
 
 	/**

@@ -29,23 +29,16 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 /**
- *
  * FAQ내용을 처리하는 비즈니스 구현 클래스
- * @author 공통서비스 개발팀 박정규
- * @since 2009.04.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.01  박정규          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *   2026.08.18  유지보수        FAQ 등록/수정/삭제를 관리자 전용으로 정리(@RequireAdmin)
- *
+ * 2009.04.01 박정규 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * 2026.08.18 유지보수 FAQ 등록/수정/삭제를 관리자 전용으로 정리(@RequireAdmin)
  * </pre>
+ *
+ * @author 공통서비스 개발팀 박정규
+ * @since 2009.04.01
  */
 @Controller
 public class EgovFaqManageController {
@@ -70,7 +63,6 @@ public class EgovFaqManageController {
 
     /**
      * 개별 배포시 메인메뉴를 조회한다.
-     * @param model
      * @return	"/uss/olh/faq/"
      */
     @RequestMapping(value="/uss/olh/faq/EgovMain.do")
@@ -81,7 +73,6 @@ public class EgovFaqManageController {
 
     /**
      * 메뉴를 조회한다.
-     * @param model
      * @return	"/uss/olh/faq/EgovLeft"
      */
     @RequestMapping(value="/uss/olh/faq/EgovLeft.do")
@@ -92,8 +83,6 @@ public class EgovFaqManageController {
 
     /**
      * FAQ 목록을 조회한다.
-     * @param searchVO
-     * @param model
      * @return	"/uss/olh/faq/EgovFaqListInqire"
      */
     @RequestMapping(value="/uss/olh/faq/FaqListInqire.do")
@@ -126,9 +115,6 @@ public class EgovFaqManageController {
 
     /**
      * FAQ 목록에 대한 상세정보를 조회한다.
-     * @param faqManageVO
-     * @param searchVO
-     * @param model
      * @return	"/uss/olh/faq/EgovFaqDetailInqire"
      */
     @RequestMapping("/uss/olh/faq/FaqListDetailInqire.do")
@@ -155,7 +141,6 @@ public class EgovFaqManageController {
 			model.addAttribute("fileList", fileList);
 			model.addAttribute("updateFlag", "N");
 			model.addAttribute("fileListCnt", fileList.size());
-			model.addAttribute("atchFileId", egovframework.com.cmm.web.EgovFileMngController.encrypt(vo.getAtchFileId()));
 		} else {
 			model.addAttribute("fileList", new java.util.ArrayList<FileVO>());
 			model.addAttribute("updateFlag", "N");
@@ -167,8 +152,6 @@ public class EgovFaqManageController {
 
     /**
      * FAQ 조회수를  수정처리
-     * @param faqManageVO
-     * @param searchVO
      * @return	"forward:/uss/olh/faq/FaqListDetailInqire.do"
      */
     @RequestMapping("/uss/olh/faq/FaqInqireCoUpdt.do")
@@ -198,11 +181,9 @@ public class EgovFaqManageController {
 
     /**
      * FAQ를 등록하기 위한 전 처리
-     * @param searchVO
-     * @param model
      * @return	"/uss/olh/faq/EgovFaqCnRegist"
      */
-    // 26.08.18 보안취약점 조치 : FAQ는 관리자가 관리하는 공용 안내 콘텐츠이므로 관리자 전용으로 제한한다.
+    // FAQ 는 관리자 전용 콘텐츠
     @RequireAdmin
     @RequestMapping("/uss/olh/faq/FaqCnRegistView.do")
     public String insertFaqCnView(
@@ -220,13 +201,9 @@ public class EgovFaqManageController {
 
     /**
      * FAQ를 등록한다.
-     * @param multiRequest
-     * @param searchVO
-     * @param faqManageVO
-     * @param bindingResult
      * @return	"forward:/uss/olh/faq/FaqListInqire.do"
      */
-    // 26.08.18 보안취약점 조치 : 관리자 전용으로 제한.
+    // 관리자 전용
     @RequireAdmin
     @RequestMapping("/uss/olh/faq/FaqCnRegist.do")
     public String insertFaqCn(
@@ -265,8 +242,8 @@ public class EgovFaqManageController {
             }
         }
 
-        // 리턴받은 첨부파일ID를 셋팅한다..
-        faqManageVO.setAtchFileId(_atchFileId); // 첨부파일 ID
+        // 리턴받은 첨부파일ID를 셋팅한다.. (첨부 없으면 NULL : '' 는 LETTNFILE FK 위반)
+        faqManageVO.setAtchFileId(_atchFileId.isEmpty() ? null : _atchFileId); // 첨부파일 ID
 
         // 로그인VO에서 사용자 정보 가져오기
         LoginVO loginVO = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
@@ -284,12 +261,9 @@ public class EgovFaqManageController {
 
     /**
      * FAQ를 수정하기 위한 전 처리
-     * @param faqId
-     * @param searchVO
-     * @param model
      * @return	"/uss/olh/faq/EgovFaqCnUpdt"
      */
-    // 26.08.18 보안취약점 조치 : 관리자 전용으로 제한.
+    // 관리자 전용
     @RequireAdmin
     @RequestMapping("/uss/olh/faq/FaqCnUpdtView.do")
     public String updateFaqCnView(@RequestParam("faqId") String faqId ,
@@ -317,15 +291,9 @@ public class EgovFaqManageController {
 
     /**
      * FAQ를 수정처리한다.
-     * @param atchFileAt
-     * @param multiRequest
-     * @param searchVO
-     * @param faqManageVO
-     * @param bindingResult
-     * @param model
      * @return	"forward:/uss/olh/faq/FaqListInqire.do"
      */
-    // 26.08.18 보안취약점 조치 : 관리자 전용으로 제한. 기존에는 인증·소유자 검증이 모두 없었다.
+    // 관리자 전용
     @RequireAdmin
     @RequestMapping("/uss/olh/faq/FaqCnUpdt.do")
     public String updateFaqCn(@RequestParam("atchFileAt") String atchFileAt ,
@@ -375,6 +343,11 @@ public class EgovFaqManageController {
 		}
 		// 첨부파일 관련 ID 생성 end...
 
+		// 첨부 없으면 NULL : 폼의 빈 atchFileId('')는 LETTNFILE FK 위반
+		if (faqManageVO.getAtchFileId() != null && faqManageVO.getAtchFileId().isEmpty()) {
+			faqManageVO.setAtchFileId(null);
+		}
+
 
     	// 로그인VO에서  사용자 정보 가져오기
     	LoginVO	loginVO = (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser();
@@ -391,11 +364,9 @@ public class EgovFaqManageController {
 
     /**
      * FAQ를 삭제처리한다.
-     * @param faqManageVO
-     * @param searchVO
      * @return	"forward:/uss/olh/faq/FaqListInqire.do"
      */
-    // 26.08.18 보안취약점 조치 : 관리자 전용으로 제한. 기존에는 인증 검증이 없어 익명 삭제가 가능했다.
+    // 관리자 전용
     @RequireAdmin
     @RequestMapping("/uss/olh/faq/FaqCnDelete.do")
     public String deleteFaqCn(

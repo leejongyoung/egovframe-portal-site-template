@@ -1,16 +1,4 @@
-<%--
-  Class Name : EgovMberSelectUpdt.jsp
-  Description : 일반회원상세조회, 수정 JSP
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.03.02  JJY          최초 생성
-     2011.08.31  JJY       경량환경 버전 생성
- 
-    author   : 공통서비스 개발팀 JJY
-    since    : 2009.03.02
---%>
+<%-- EgovMberSelectUpdt.jsp : 일반회원상세조회, 수정 JSP (2009.03.02 JJY) --%>
 <%@ page contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -28,10 +16,9 @@
 	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
-	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
 	<script src="<c:url value='/js/ui.js'/>"></script>
-	<script src="<c:url value='/js/jquery.js'/>"></script>
-	<script src="<c:url value='/js/jqueryui.js'/>"></script>
+	<script src="<c:url value='/js/jquery-ui-1.14.1.min.js'/>"></script>
 	<link rel="stylesheet" href="<c:url value='/css/jqueryui.css'/>">
 	
 <title>샘플 포털 > 포털시스템관리 > 사용자관리 > 회원관리</title>
@@ -321,13 +308,18 @@ function fn_egov_modal_remove() {
 								<!-- 목록/저장버튼  시작-->
                                 <div class="board_view_bot">
                                     <div class="left_col btn3">
+                                        <%-- 삭제/암호변경/저장 버튼은 등록자 본인에게만 노출 --%>
+                                        <c:if test="${ownerAt == 'Y'}">
                                         <a href="<c:url value='/uss/umt/mber/EgovMberManage.do'/>" class="btn btn_skyblue_h46 w_100" onclick="fnDeleteMber('<c:out value='${mberManageVO.userTy}'/>:<c:out value='${mberManageVO.uniqId}'/>'); return false;"><spring:message code="button.delete" /></a><!-- 삭제 -->
                                         <a href="<c:url value='/uss/umt/mber/EgovMberPasswordUpdtView.do'/>" class="btn btn_skyblue_h46 w_100" onclick="fnPasswordMove(); return false;"><spring:message code="button.passwordUpdate" /></a><!-- 암호변경 -->
+                                        </c:if>
                                         <a href="#LINK" class="btn btn_skyblue_h46 w_100" onclick="javascript:document.mberManageVO.reset();"><spring:message code="button.reset" /></a><!-- 취소 -->
                                     </div>
 
                                     <div class="right_col btn1">
+                                        <c:if test="${ownerAt == 'Y'}">
                                         <a href="#LINK" class="btn btn_blue_46 w_100" onclick="fnUpdate(); return false;"><spring:message code="button.save" /></a><!-- 저장 -->
+                                        </c:if>
                                         <a href="<c:url value='/uss/umt/mber/EgovMberManage.do'/>" class="btn btn_blue_46 w_100" onclick="fnListPage(); return false;"><spring:message code="button.list" /></a><!-- 목록 -->
                                     </div>
                                 </div>

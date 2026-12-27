@@ -1,16 +1,4 @@
-<%--
-  Class Name : EgovFaqListInqire.jsp
-  Description : EgovFaqListInqire 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.02.01   박정규          최초 생성
-     2011.08.31  JJY       경량환경 버전 생성
- 
-    author   : 공통서비스개발팀 박정규
-    since    : 2009.02.01
---%>
+<%-- EgovFaqListInqire.jsp : EgovFaqListInqire 화면 (2009.02.01 박정규) --%>
 <%@ page contentType="text/html; charset=utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"  %>
@@ -27,7 +15,7 @@
 	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
-	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
 	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <script type="text/javaScript" language="javascript">
@@ -62,10 +50,7 @@ function fn_egov_search_faq(){
 	
 }
 
-/*********************************************************
- * 26.08.18 보안취약점 조치 : FAQ 등록/수정은 관리자 전용 기능이므로
- * 사용자 화면의 호출 함수를 제거한다. 관리자는 /uss/olh/faq/admin/ 화면을 사용한다.
- ******************************************************** */
+// FAQ 등록/수정은 관리자 화면(/uss/olh/faq/admin/)에서 처리
 /* ********************************************************
  * 상세회면 처리 함수
  ******************************************************** */
@@ -134,7 +119,7 @@ function fn_egov_inquire_faqlistdetail(faqId) {
                                         <button class="btn" type="submit" onclick="fn_egov_search_faq(); return false;">조회</button><!-- 조회 -->
                                     </span>
 
-                                    <!-- 26.08.18 보안취약점 조치 : FAQ 등록은 관리자 전용 기능이므로 사용자 화면에서 제거 -->
+                                    <!-- FAQ 등록은 관리자 화면에서 처리 -->
                                     
                                     <input name="faqId" type="hidden" value="">
 									<input name="pageIndex" type="hidden" value="<c:out value='${searchVO.pageIndex}'/>"/>

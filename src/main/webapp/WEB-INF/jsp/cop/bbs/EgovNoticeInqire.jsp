@@ -1,17 +1,4 @@
-<%--
-  Class Name : EgovNoticeInqire.jsp
-  Description : 게시물 조회 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.03.23   이삼섭          최초 생성
-     2009.06.26   한성곤          2단계 기능 추가 (댓글관리, 만족도조사)
-     2011.08.31  JJY       경량환경 버전 생성
- 
-    author   : 공통서비스 개발팀 이삼섭
-    since    : 2009.03.23
---%>
+<%-- EgovNoticeInqire.jsp : 게시물 조회 화면 (2009.03.23 이삼섭) --%>
 <%@ page language="java" contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -28,7 +15,7 @@
 	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
-	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
 	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <link href="<c:url value='${brdMstrVO.tmplatCours}' />" rel="stylesheet" type="text/css">
@@ -215,8 +202,7 @@
 									<!-- 버튼 시작 -->
                                     <div class="board_view_bot">
                                         <div class="left_col btn3">
-                                        	<%-- 26.08.20 조치 : 작성자 한정이라 관리자가 타인 글을 관리할 수 없었다.
-	                                             노출 조건을 컨트롤러의 modifyAt(작성자 또는 관리자)로 옮긴다. --%>
+                                        	<%-- 수정/삭제 버튼 노출 여부는 컨트롤러의 modifyAt --%>
                                         	<c:if test="${modifyAt == 'Y'}">
 	                                            <a href="" class="btn btn_skyblue_h46 w_100" onclick="fn_egov_moveUpdt_notice();">수정</a>
 	                                            <a href="" class="btn btn_skyblue_h46 w_100" onclick="fn_egov_delete_notice();">삭제</a>

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
+import egovframework.com.cmm.util.EgovOwnerAuthUtil;
 import egovframework.com.cmm.EgovMessageSource;
 import egovframework.com.cmm.annotation.RequireAdmin;
 import egovframework.com.cmm.LoginVO;
@@ -29,22 +30,15 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 /**
- *
  * FAQ내용을 처리하는 비즈니스 구현 클래스
- * @author 공통서비스 개발팀 박정규
- * @since 2009.04.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.01  박정규          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.04.01 박정규 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 박정규
+ * @since 2009.04.01
  */
 @Controller
 public class EgovFaqAdminManageController {
@@ -69,8 +63,6 @@ public class EgovFaqAdminManageController {
 
     /**
      * FAQ 목록을 조회한다.
-     * @param searchVO
-     * @param model
      * @return	"/uss/olh/faq/admin/EgovFaqListInqireAdmin"
      */
     @RequireAdmin
@@ -104,9 +96,6 @@ public class EgovFaqAdminManageController {
 
     /**
      * FAQ 목록에 대한 상세정보를 조회한다.
-     * @param faqManageVO
-     * @param searchVO
-     * @param model
      * @return	"/uss/olh/faq/admin/EgovFaqDetailInqire"
      */
     @RequireAdmin
@@ -118,6 +107,8 @@ public class EgovFaqAdminManageController {
 		FaqManageVO vo = faqManageService.selectFaqListDetail(faqManageVO);
 
 		model.addAttribute("result", vo);
+		// 수정/삭제 버튼은 등록자 본인에게만 노출
+		model.addAttribute("ownerAt", EgovOwnerAuthUtil.ownerAt(vo == null ? null : vo.getFrstRegisterId()));
 
 		// 첨부파일 목록 조회
 		if(vo != null && vo.getAtchFileId() != null && !vo.getAtchFileId().isEmpty()) {
@@ -134,7 +125,6 @@ public class EgovFaqAdminManageController {
 			model.addAttribute("fileList", fileList);
 			model.addAttribute("updateFlag", "N");
 			model.addAttribute("fileListCnt", fileList.size());
-			model.addAttribute("atchFileId", egovframework.com.cmm.web.EgovFileMngController.encrypt(vo.getAtchFileId()));
 		} else {
 			model.addAttribute("fileList", new java.util.ArrayList<FileVO>());
 			model.addAttribute("updateFlag", "N");
@@ -146,8 +136,6 @@ public class EgovFaqAdminManageController {
 
     /**
      * FAQ 조회수를  수정처리
-     * @param faqManageVO
-     * @param searchVO
      * @return	"forward:/uss/olh/faq/admin/FaqListDetailInqire.do"
      */
     @RequireAdmin
@@ -178,8 +166,6 @@ public class EgovFaqAdminManageController {
 
     /**
      * FAQ를 등록하기 위한 전 처리
-     * @param searchVO
-     * @param model
      * @return	"/uss/olh/faq/admin/EgovFaqCnRegist"
      */
     @RequireAdmin
@@ -199,10 +185,6 @@ public class EgovFaqAdminManageController {
 
     /**
      * FAQ를 등록한다.
-     * @param multiRequest
-     * @param searchVO
-     * @param faqManageVO
-     * @param bindingResult
      * @return	"forward:/uss/olh/faq/admin/FaqListInqire.do"
      */
     @RequireAdmin
@@ -262,9 +244,6 @@ public class EgovFaqAdminManageController {
 
     /**
      * FAQ를 수정하기 위한 전 처리
-     * @param faqId
-     * @param searchVO
-     * @param model
      * @return	"/uss/olh/faq/admin/EgovFaqCnUpdt"
      */
     @RequireAdmin
@@ -283,6 +262,9 @@ public class EgovFaqAdminManageController {
         // Primary Key 값 세팅
         faqManageVO.setFaqId(faqId);
 
+        // 등록자 본인만 수정 가능
+        assertFaqOwner(faqManageVO);
+
         // 변수명은 CoC 에 따라
         model.addAttribute(selectFaqListDetail(faqManageVO, searchVO, model, request));
 
@@ -294,12 +276,6 @@ public class EgovFaqAdminManageController {
 
     /**
      * FAQ를 수정처리한다.
-     * @param atchFileAt
-     * @param multiRequest
-     * @param searchVO
-     * @param faqManageVO
-     * @param bindingResult
-     * @param model
      * @return	"forward:/uss/olh/faq/admin/FaqListInqire.do"
      */
     @RequireAdmin
@@ -310,6 +286,9 @@ public class EgovFaqAdminManageController {
             @Valid @ModelAttribute("faqManageVO") FaqManageVO faqManageVO,
             BindingResult bindingResult,
             ModelMap model) {
+
+		// 등록자 본인만 수정 가능
+		assertFaqOwner(faqManageVO);
 
 		if(bindingResult.hasErrors()){
 			return "/uss/olh/faq/admin/EgovFaqCnUpdt";
@@ -367,8 +346,6 @@ public class EgovFaqAdminManageController {
 
     /**
      * FAQ를 삭제처리한다.
-     * @param faqManageVO
-     * @param searchVO
      * @return	"forward:/uss/olh/faq/admin/FaqListInqire.do"
      */
     @RequireAdmin
@@ -377,6 +354,9 @@ public class EgovFaqAdminManageController {
             FaqManageVO faqManageVO,
             @ModelAttribute("searchVO") FaqManageDefaultVO searchVO) {
 
+
+    	// 등록자 본인만 삭제 가능
+    	assertFaqOwner(faqManageVO);
 
     	// 첨부파일 삭제를 위한 ID 생성 start....
 		String _atchFileId = faqManageVO.getAtchFileId();
@@ -391,5 +371,13 @@ public class EgovFaqAdminManageController {
     	// 첨부파일 삭제 End.............
 
         return "forward:/uss/olh/faq/admin/FaqListInqire.do";
+    }
+
+    /**
+     * 등록자 본인 여부를 검증한다.
+     */
+    private void assertFaqOwner(FaqManageVO faqManageVO) {
+    	FaqManageVO existing = faqManageService.selectFaqListDetail(faqManageVO);
+    	EgovOwnerAuthUtil.assertOwner(existing == null ? null : existing.getFrstRegisterId());
     }
 }

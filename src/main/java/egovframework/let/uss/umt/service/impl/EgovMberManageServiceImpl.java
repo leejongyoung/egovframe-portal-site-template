@@ -6,30 +6,24 @@ import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
 import org.egovframe.rte.fdl.cmmn.exception.BaseRuntimeException;
 import org.egovframe.rte.fdl.cmmn.exception.FdlException;
 import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import egovframework.let.uss.umt.service.EgovMberManageService;
 import egovframework.let.uss.umt.service.MberManageVO;
 import egovframework.let.uss.umt.service.UserDefaultVO;
-import egovframework.let.utl.sim.service.EgovFileScrty;
 import jakarta.annotation.Resource;
 
 /**
  * 일반회원관리에 관한비지니스클래스를 정의한다.
- * @author 공통서비스 개발팀 조재영
- * @since 2009.04.10
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.10  JJY            최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.04.10 JJY 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 조재영
+ * @since 2009.04.10
  */
 @Service("mberManageService")
 public class EgovMberManageServiceImpl extends EgovAbstractServiceImpl implements EgovMberManageService {
@@ -41,6 +35,10 @@ public class EgovMberManageServiceImpl extends EgovAbstractServiceImpl implement
 	/** egovUsrCnfrmIdGnrService */
 	@Resource(name="egovUsrCnfrmIdGnrService")
 	private EgovIdGnrService idgenService;
+
+	/** 비밀번호 해시(BCrypt) */
+	@Resource(name="egovPasswordEncoder")
+	private PasswordEncoder passwordEncoder;
 
 	/**
 	 * 사용자의 기본정보를 화면에서 입력하여 항목의 정합성을 체크하고 데이터베이스에 저장
@@ -57,9 +55,11 @@ public class EgovMberManageServiceImpl extends EgovAbstractServiceImpl implement
 			throw new BaseRuntimeException(e);
 		}
 		mberManageVO.setUniqId(uniqId);
-		//패스워드 암호화
-		String pass = EgovFileScrty.encryptPassword(mberManageVO.getPassword(), mberManageVO.getMberId());
-		mberManageVO.setPassword(pass);
+		// 등록자가 지정되지 않은 경우(회원가입) 본인을 등록자로 한다.
+		if (mberManageVO.getFrstRegisterId() == null || mberManageVO.getFrstRegisterId().isEmpty()) {
+			mberManageVO.setFrstRegisterId(uniqId);
+		}
+		mberManageVO.setPassword(passwordEncoder.encode(mberManageVO.getPassword()));
 
 		int result = mberManageDAO.insertMber(mberManageVO);
 		return result;
@@ -102,9 +102,7 @@ public class EgovMberManageServiceImpl extends EgovAbstractServiceImpl implement
 	 */
 	@Override
 	public void updateMber(MberManageVO mberManageVO) {
-		//패스워드 암호화
-		String pass = EgovFileScrty.encryptPassword(mberManageVO.getPassword(), mberManageVO.getMberId());
-		mberManageVO.setPassword(pass);
+		// 비밀번호는 updatePassword() 로만 변경한다 (updateMber SQL 은 PASSWORD 컬럼을 갱신하지 않음)
 		mberManageDAO.updateMber(mberManageVO);
 	}
 
