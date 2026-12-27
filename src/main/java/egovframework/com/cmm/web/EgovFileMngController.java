@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import egovframework.com.cmm.EgovWebUtil;
 import egovframework.com.cmm.service.EgovFileMngService;
 import egovframework.com.cmm.service.EgovProperties;
 import egovframework.com.cmm.service.FileVO;
@@ -28,23 +29,16 @@ import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * 파일 조회, 삭제, 다운로드 처리를 위한 컨트롤러 클래스
- * 
+ *
+ * <pre>
+ * 2009.03.25 이삼섭 최초 생성
+ * 2016.10.13 장동한 deleteFileInf 메소드 return 방식 수정
+ * 2022.12.02 윤창원 File ID 암호화 처리
+ * 2022.12.22 신용호 JSTL 커스텀 태그 추가 및 기능 보완
+ * </pre>
+ *
  * @author 공통서비스개발팀 이삼섭
  * @since 2009.06.01
- * @version 1.0
- * @see
- *
- *      <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일          수정자        수정내용
- *  ----------     --------    ---------------------------
- *  2009.03.25     이삼섭        최초 생성
- *  2016.10.13     장동한        deleteFileInf 메소드 return 방식 수정
- *  2022.12.02     윤창원        File ID 암호화 처리
- *  2022.12.22     신용호        JSTL 커스텀 태그 추가 및 기능 보완
- *
- *      </pre>
  */
 @Controller
 public class EgovFileMngController {
@@ -70,12 +64,6 @@ public class EgovFileMngController {
 
 	/**
 	 * 첨부파일에 대한 목록을 조회한다.
-	 *
-	 * @param fileVO
-	 * @param atchFileId
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@GetMapping("/cmm/fms/selectFileInfs.do")
 	public String selectFileInfs(@ModelAttribute("searchVO") FileVO fileVO,
@@ -92,9 +80,9 @@ public class EgovFileMngController {
 		fileVO.setAtchFileId(decodedAtchFileId);
 		List<FileVO> result = fileService.selectFileInfs(fileVO);
 
-		// FileId를 유추하지 못하도록 세션ID와 함께 암호화하여 표시한다. (2022.12.06 추가) - 파일아이디가 유추 불가능하도록 조치
+		// FileId 유추 방지 : 세션ID와 함께 암호화
 		for (FileVO file : result) {
-			String sessionId = request.getSession().getId();
+			String sessionId = EgovWebUtil.sessionFingerprint(request);
 			String toEncrypt = sessionId + "|" + file.getAtchFileId();
 			file.setAtchFileId(Base64.getEncoder().encodeToString(
 					cryptoService.encrypt(toEncrypt.getBytes(), ALGORITHM_KEY)));
@@ -103,25 +91,23 @@ public class EgovFileMngController {
 		model.addAttribute("fileList", result);
 		model.addAttribute("updateFlag", "N");
 		model.addAttribute("fileListCnt", result.size());
-		model.addAttribute("atchFileId", param_atchFileId);
 
 		return "cmm/fms/EgovFileList";
 	}
 
 	/**
 	 * 첨부파일 변경을 위한 수정페이지로 이동한다.
-	 *
-	 * @param fileVO
-	 * @param atchFileId
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping(value = "/cmm/fms/selectFileInfsForUpdate.do", method = {RequestMethod.GET, RequestMethod.POST})
 	public String selectFileInfsForUpdate(@ModelAttribute("searchVO") FileVO fileVO,
 			@RequestParam Map<String, Object> commandMap,
 			HttpServletRequest request,
 			ModelMap model) {
+
+		// 수정용(삭제 버튼 포함) 목록은 로그인 사용자에게만 제공한다.
+		if (!Boolean.TRUE.equals(EgovUserDetailsHelper.isAuthenticated())) {
+			return "cmm/error/accessDenied";
+		}
 
 		String param_atchFileId = (String) commandMap.get("param_atchFileId");
 		byte[] encrypted_atchFileId = Base64.getDecoder().decode(param_atchFileId);
@@ -134,9 +120,9 @@ public class EgovFileMngController {
 
 		List<FileVO> result = fileService.selectFileInfs(fileVO);
 
-		// FileId를 유추하지 못하도록 세션ID와 함께 암호화하여 표시한다. (2022.12.06 추가) - 파일아이디가 유추 불가능하도록 조치
+		// FileId 유추 방지 : 세션ID와 함께 암호화
 		for (FileVO file : result) {
-			String sessionId = request.getSession().getId();
+			String sessionId = EgovWebUtil.sessionFingerprint(request);
 			String toEncrypt = sessionId + "|" + file.getAtchFileId();
 			file.setAtchFileId(Base64.getEncoder().encodeToString(
 					cryptoService.encrypt(toEncrypt.getBytes(), ALGORITHM_KEY)));
@@ -145,19 +131,12 @@ public class EgovFileMngController {
 		model.addAttribute("fileList", result);
 		model.addAttribute("updateFlag", "Y");
 		model.addAttribute("fileListCnt", result.size());
-		model.addAttribute("atchFileId", param_atchFileId);
 
 		return "cmm/fms/EgovFileList";
 	}
 
 	/**
 	 * 첨부파일에 대한 삭제를 처리한다.
-	 *
-	 * @param fileVO
-	 * @param returnUrl
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@PostMapping("/cmm/fms/deleteFileInfs.do")
 	public String deleteFileInf(@ModelAttribute("searchVO") FileVO fileVO, @RequestParam("returnUrl") String returnUrl,
@@ -168,10 +147,25 @@ public class EgovFileMngController {
 		}
 
 		// 첨부파일 소유자(또는 관리자)만 삭제할 수 있도록 검증한다 (IDOR 방지)
-		EgovFileTokenUtil.DecodedFileToken token = EgovFileTokenUtil.decodeFileToken(
-				fileVO.getAtchFileId(), request.getSession().getId(), cryptoService, ALGORITHM_KEY, false);
-		fileVO.setAtchFileId(token.getAtchFileId());
-		fileAuthService.assertFileAccess(token.getAtchFileId());
+		// fileVO.atchFileId 는 EgovBindingInitializer(EgovAtchFileIdPropertyEditor)가 이미 복호화한 값이므로
+		// 암호화 여부를 판단할 수 있도록 요청 파라미터 원본을 검증한다.
+		String decodedAtchFileId;
+		try {
+			EgovFileTokenUtil.DecodedFileToken token = EgovFileTokenUtil.decodeFileToken(
+					request.getParameter("atchFileId"), EgovWebUtil.sessionFingerprint(request), cryptoService,
+					ALGORITHM_KEY, true);
+			// 현재 세션에 발급된 토큰만 허용한다(세션 정보가 없는 토큰 거부).
+			if (!token.isSessionBound()) {
+				return "cmm/error/accessDenied";
+			}
+			decodedAtchFileId = token.getAtchFileId();
+			fileAuthService.assertFileDelete(decodedAtchFileId);
+		} catch (RuntimeException e) {
+			// 토큰 누락·평문 ID·Base64/복호화 실패, 삭제 권한 없음
+			LOGGER.debug("File delete denied: {}", e.getMessage());
+			return "cmm/error/accessDenied";
+		}
+		fileVO.setAtchFileId(decodedAtchFileId);
 		fileService.deleteFileInf(fileVO);
 
 		// 오픈 리다이렉트(CWE-601) 방지 - 외부 URL이나 프로토콜 상대경로가 아닌
@@ -180,11 +174,7 @@ public class EgovFileMngController {
 			return "redirect:/cmm/main/mainPage.do";
 		}
 
-		// --------------------------------------------
 		// contextRoot가 있는 경우 제외 시켜야 함
-		// --------------------------------------------
-		//// return "forward:/cmm/fms/selectFileInfs.do";
-		// return "forward:" + returnUrl;
 
 		String contextPath = request.getContextPath() == null ? "" : request.getContextPath();
 		String redirectUrl = returnUrl;
@@ -203,12 +193,6 @@ public class EgovFileMngController {
 
 	/**
 	 * 이미지 첨부파일에 대한 목록을 조회한다.
-	 *
-	 * @param fileVO
-	 * @param atchFileId
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@GetMapping("/cmm/fms/selectImageFileInfs.do")
 	public String selectImageFileInfs(@ModelAttribute("searchVO") FileVO fileVO,
@@ -227,9 +211,9 @@ public class EgovFileMngController {
 		fileVO.setAtchFileId(decodedAtchFileId);
 		List<FileVO> result = fileService.selectImageFileList(fileVO);
 
-		// FileId를 유추하지 못하도록 세션ID와 함께 암호화하여 표시한다. (2022.12.06 추가) - 파일아이디가 유추 불가능하도록 조치
+		// FileId 유추 방지 : 세션ID와 함께 암호화
 		for (FileVO file : result) {
-			String sessionId = request.getSession().getId();
+			String sessionId = EgovWebUtil.sessionFingerprint(request);
 			String toEncrypt = sessionId + "|" + file.getAtchFileId();
 			file.setAtchFileId(
 					Base64.getEncoder().encodeToString(cryptoService.encrypt(toEncrypt.getBytes(), ALGORITHM_KEY)));
@@ -260,7 +244,8 @@ public class EgovFileMngController {
 	 */
 	public static String encryptSession(String atchFileId, String sessionId) {
 		String returnVal = "-";
-		String toEncrypt = sessionId + "|" + atchFileId;
+		// 세션 ID 원문 대신 해시(세션 지문)를 넣는다.
+		String toEncrypt = EgovWebUtil.sessionFingerprint(sessionId) + "|" + atchFileId;
 		returnVal = Base64.getEncoder().encodeToString(cryptoService.encrypt(toEncrypt.getBytes(), ALGORITHM_KEY));
 		return returnVal;
 	}
@@ -277,7 +262,7 @@ public class EgovFileMngController {
 			try {
 				byte[] encrypted_atchFileId = Base64.getDecoder().decode(base64AtchFileId);
 				returnVal = new String(cryptoService.decrypt(encrypted_atchFileId, ALGORITHM_KEY));
-			} catch (IllegalArgumentException e) { // 26.03.06 KISA 보안취약점 조치 : 구체적 Exception 추가
+			} catch (IllegalArgumentException e) {
 				// Base64 디코딩 실패 또는 패스워드 불일치
 				LOGGER.debug(e.getMessage());
 			} catch (RuntimeException e) {

@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.support.SessionStatus;
 
+import egovframework.com.cmm.util.EgovOwnerAuthUtil;
 import egovframework.com.cmm.ComDefaultCodeVO;
 import egovframework.com.cmm.LoginVO;
 import egovframework.com.cmm.service.EgovCmmUseService;
@@ -31,21 +32,15 @@ import jakarta.validation.Valid;
 
 /**
  * 게시판 속성관리를 위한 컨트롤러  클래스
- * @author 공통 서비스 개발팀 이삼섭
- * @since 2009.03.12
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
+ * 2009.03.12 이삼섭 최초 생성
+ * 2009.06.26 한성곤 2단계 기능 추가 (댓글관리, 만족도조사)
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
  *
- *   수정일      수정자          수정내용
- *  -------    --------    ---------------------------
- *  2009.03.12  이삼섭          최초 생성
- *  2009.06.26	한성곤		2단계 기능 추가 (댓글관리, 만족도조사)
- *  2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- *  </pre>
+ * @author 공통 서비스 개발팀 이삼섭
+ * @since 2009.03.12
  */
 @Controller
 public class EgovBBSAttributeManageController {
@@ -61,8 +56,6 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 커뮤니티 관리자 및 동호회 운영자 권한을 확인한다.
-	 *
-	 * @param boardMaster
 	 */
 	protected void checkAuthority(BoardMaster boardMaster) {
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
@@ -74,10 +67,6 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 신규 게시판 마스터 등록을 위한 등록페이지로 이동한다.
-	 *
-	 * @param boardMasterVO
-	 * @param model
-	 * @return
 	 */
 	@GetMapping("/cop/bbs/addBBSMaster.do")
 	public String addBBSMaster(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO, ModelMap model) {
@@ -108,11 +97,6 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 신규 게시판 마스터 정보를 등록한다.
-	 *
-	 * @param boardMasterVO
-	 * @param boardMaster
-	 * @param status
-	 * @return
 	 */
 	@PostMapping("/cop/bbs/insertBBSMasterInf.do")
 	public String insertBBSMasterInf(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO,
@@ -142,7 +126,6 @@ public class EgovBBSAttributeManageController {
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
 		LoginVO user = null;
 
-		// 26.03.06 KISA 보안취약점 조치 : 불필요한 try-catch 제거
 		if (isAuthenticated) {
 			user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		}
@@ -170,10 +153,6 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 게시판 마스터 목록을 조회한다.
-	 *
-	 * @param boardMasterVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping(value = "/cop/bbs/SelectBBSMasterInfs.do", method = {RequestMethod.GET, RequestMethod.POST})
 	public String selectBBSMasterInfs(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO, ModelMap model, HttpServletRequest request) {
@@ -204,16 +183,14 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 게시판 마스터 상세내용을 조회한다.
-	 *
-	 * @param boardMasterVO
-	 * @param model
-	 * @return
 	 */
 	@GetMapping("/cop/bbs/SelectBBSMasterInf.do")
 	public String selectBBSMasterInf(@ModelAttribute("searchVO") BoardMasterVO searchVO, ModelMap model) {
 		BoardMasterVO vo = bbsAttrbService.selectBBSMasterInf(searchVO);
 
 		model.addAttribute("result", vo);
+		// 저장/삭제 버튼은 등록자 본인에게만 노출
+		model.addAttribute("ownerAt", EgovOwnerAuthUtil.ownerAt(vo == null ? null : vo.getFrstRegisterId()));
 
 		String flag = propertyService.getString("Globals.addedOptions");
 		if (flag != null && flag.trim().equalsIgnoreCase("true")) {
@@ -225,20 +202,19 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 게시판 마스터 정보를 수정한다.
-	 *
-	 * @param boardMasterVO
-	 * @param boardMaster
-	 * @param model
-	 * @return
 	 */
 	@PostMapping("/cop/bbs/UpdateBBSMasterInf.do")
 	public String updateBBSMasterInf(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO,
 			@Valid @ModelAttribute("boardMaster") BoardMaster boardMaster, BindingResult bindingResult, ModelMap model) {
 
+		// 등록자 본인만 수정 가능
+		assertBBSMasterOwner(boardMasterVO);
+
 		if (bindingResult.hasErrors()) {
 			BoardMasterVO vo = bbsAttrbService.selectBBSMasterInf(boardMasterVO);
 
 			model.addAttribute("result", vo);
+			model.addAttribute("ownerAt", EgovOwnerAuthUtil.ownerAt(vo == null ? null : vo.getFrstRegisterId()));
 
 			return "cop/bbs/EgovBoardMstrUpdt";
 		}
@@ -247,7 +223,6 @@ public class EgovBBSAttributeManageController {
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
 		LoginVO user = null;
 
-		// 26.03.06 KISA 보안취약점 조치 : 불필요한 try-catch 제거
 		if (isAuthenticated) {
 			user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		}
@@ -273,14 +248,12 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 게시판 마스터 정보를 삭제한다.
-	 *
-	 * @param boardMasterVO
-	 * @param boardMaster
-	 * @param status
-	 * @return
 	 */
 	@PostMapping("/cop/bbs/DeleteBBSMasterInf.do")
 	public String deleteBBSMasterInf(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO, @ModelAttribute("boardMaster") BoardMaster boardMaster, SessionStatus status) {
+
+		// 등록자 본인만 삭제 가능
+		assertBBSMasterOwner(boardMasterVO);
 
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
@@ -294,10 +267,6 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 게시판 마스터 선택 팝업을 위한 목록을 조회한다.
-	 *
-	 * @param boardMasterVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping("/cop/bbs/SelectBBSMasterInfsPop.do")
 	public String selectBBSMasterInfsPop(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO, ModelMap model) {
@@ -330,13 +299,6 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 게시판 사용을 위한 신규 게시판 속성정보를 생성한다.
-	 *
-	 * @param boardMasterVO
-	 * @param boardMaster
-	 * @param bindingResult
-	 * @param status
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping(value = "/cop/bbs/insertBdMstrByTrget.do", method = RequestMethod.POST)
 	public String insertBdMstrByTrget(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO,
@@ -389,10 +351,6 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 사용중인 게시판 속성 정보의 목록을 조회 한다.
-	 *
-	 * @param boardMasterVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping("/cop/bbs/selectBdMstrListByTrget.do")
 	public String selectBdMstrListByTrget(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO,
@@ -426,10 +384,6 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 게시판 사용을 위한 게시판 속성정보 한 건을 상세조회한다.
-	 *
-	 * @param boardMasterVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping("/cop/bbs/SelectBBSMasterInfByTrget.do")
 	public String selectBBSMasterInfByTrget(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO,
@@ -453,11 +407,6 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 게시판 사용을 위한 게시판 속성정보를 수정한다.
-	 *
-	 * @param boardMasterVO
-	 * @param boardMaster
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping(value = "/cop/bbs/UpdateBBSMasterInfByTrget.do", method = RequestMethod.POST)
 	public String updateBBSMasterInfByTrget(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO,
@@ -491,11 +440,6 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 커뮤니티, 동호회에서 사용을 위한 게시판 마스터 등록 화면으로 이동한다.
-	 *
-	 * @param boardMasterVO
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping("/cop/bbs/addBBSMasterByTrget.do")
 	public String addBBSMasterByTrget(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO, ModelMap model) {
@@ -529,12 +473,6 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 등록된 게시판 속성정보를 삭제한다.
-	 *
-	 * @param boardMasterVO
-	 * @param boardMaster
-	 * @param sessionVO
-	 * @param status
-	 * @return
 	 */
 	@RequestMapping(value = "/cop/bbs/DeleteBBSMasterInfByTrget.do", method = RequestMethod.POST)
 	public String deleteBBSMasterInfByTrget(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO,
@@ -557,11 +495,6 @@ public class EgovBBSAttributeManageController {
 
 	/**
 	 * 커뮤니티, 동호회에서 사용중인 게시판 속성 정보의 목록 조회한다.
-	 *
-	 * @param commandMap
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping("/cop/bbs/selectAllBdMstrByTrget.do")
 	public String selectAllBdMstrByTrget(@RequestParam Map<String, Object> commandMap, ModelMap model) {
@@ -575,5 +508,13 @@ public class EgovBBSAttributeManageController {
 		model.addAttribute("resultList", result);
 
 		return "cop/bbs/EgovBdListPortlet";
+	}
+
+	/**
+	 * 게시판 마스터의 등록자 본인 여부를 검증한다.
+	 */
+	private void assertBBSMasterOwner(BoardMasterVO boardMasterVO) {
+		BoardMasterVO existing = bbsAttrbService.selectBBSMasterInf(boardMasterVO);
+		EgovOwnerAuthUtil.assertOwner(existing == null ? null : existing.getFrstRegisterId());
 	}
 }

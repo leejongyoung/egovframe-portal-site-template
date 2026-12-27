@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import egovframework.com.cmm.util.EgovOwnerAuthUtil;
 import egovframework.com.cmm.ComDefaultCodeVO;
 import egovframework.com.cmm.annotation.RequireAdmin;
 import egovframework.com.cmm.ComDefaultVO;
@@ -28,20 +29,14 @@ import jakarta.validation.Valid;
 
 /**
  * 설문응답자관리 Controller Class 구현
- * @author 공통서비스 장동한
- * @since 2009.03.20
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.20  장동한          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.03.20 장동한 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 장동한
+ * @since 2009.03.20
  */
 @Controller
 public class EgovQustnrRespondManageController {
@@ -64,10 +59,6 @@ public class EgovQustnrRespondManageController {
 
 	/**
 	 * 응답자정보 목록을 조회한다.
-	 * @param searchVO
-	 * @param commandMap
-	 * @param qustnrRespondManageVO
-	 * @param model
 	 * @return "/uss/olp/qrm/EgovQustnrRespondManageList"
 	 */
 	@RequireAdmin
@@ -114,10 +105,6 @@ public class EgovQustnrRespondManageController {
 
 	/**
 	 * 응답자정보 목록을 상세조회 조회한다.
-	 * @param searchVO
-	 * @param qustnrRespondManageVO
-	 * @param commandMap
-	 * @param model
 	 * @return "/uss/olp/qrm/EgovQustnrRespondManageDetail"
 	 */
 	@RequireAdmin
@@ -133,6 +120,8 @@ public class EgovQustnrRespondManageController {
 		String sCmd = commandMap.get("cmd") == null ? "" : (String)commandMap.get("cmd");
 
 		if(sCmd.equals("del")){
+			// 등록자 본인만 삭제 가능
+			EgovOwnerAuthUtil.assertOwner(EgovOwnerAuthUtil.frstRegisterIdOf(egovQustnrRespondManageService.selectQustnrRespondManageDetail(qustnrRespondManageVO)));
 			egovQustnrRespondManageService.deleteQustnrRespondManage(qustnrRespondManageVO);
 			sLocationUrl = "redirect:/uss/olp/qrm/EgovQustnrRespondManageList.do";
 		}else{
@@ -146,6 +135,8 @@ public class EgovQustnrRespondManageController {
 	    	model.addAttribute("comCode034", cmmUseService.selectCmmCodeDetail(voComCode));
 
 	        model.addAttribute("resultList", egovQustnrRespondManageService.selectQustnrRespondManageDetail(qustnrRespondManageVO));
+	        // 수정/삭제 버튼은 등록자 본인에게만 노출
+	        model.addAttribute("ownerAt", EgovOwnerAuthUtil.ownerAt(EgovOwnerAuthUtil.frstRegisterIdOf(model.get("resultList"))));
 		}
 
 		return sLocationUrl;
@@ -153,11 +144,6 @@ public class EgovQustnrRespondManageController {
 
 	/**
 	 * 응답자정보를 수정한다.
-	 * @param searchVO
-	 * @param commandMap
-	 * @param qustnrRespondManageVO
-	 * @param bindingResult
-	 * @param model
 	 * @return "/uss/olp/qrm/EgovQustnrRespondManageModify"
 	 */
 	@RequireAdmin
@@ -180,6 +166,9 @@ public class EgovQustnrRespondManageController {
 		LoginVO loginVO = (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser();
 
 		String sLocationUrl = "/uss/olp/qrm/EgovQustnrRespondManageModify";
+
+		// 등록자 본인만 수정 가능
+		EgovOwnerAuthUtil.assertOwner(EgovOwnerAuthUtil.frstRegisterIdOf(egovQustnrRespondManageService.selectQustnrRespondManageDetail(qustnrRespondManageVO)));
 
 		String sCmd = commandMap.get("cmd") == null ? "" : (String)commandMap.get("cmd");
 
@@ -219,11 +208,6 @@ public class EgovQustnrRespondManageController {
 
 	/**
 	 * 응답자정보를 등록한다.
-	 * @param searchVO
-	 * @param commandMap
-	 * @param qustnrRespondManageVO
-	 * @param bindingResult
-	 * @param model
 	 * @return "/uss/olp/qrm/EgovQustnrRespondManageRegist"
 	 */
 	@RequireAdmin

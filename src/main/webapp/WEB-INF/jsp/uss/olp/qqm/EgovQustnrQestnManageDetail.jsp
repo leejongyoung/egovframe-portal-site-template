@@ -1,17 +1,4 @@
-<%--
-  Class Name : EgovQustnrQestnManageDetail.jsp
-  Description : 설문문항 상세보기
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2008.03.09    장동한          최초 생성
-     2011.08.31  JJY       경량환경 버전 생성
- 
-    author   : 공통서비스 개발팀 장동한
-    since    : 2009.03.19
-   
---%>
+<%-- EgovQustnrQestnManageDetail.jsp : 설문문항 상세보기 (2009.03.19 장동한) --%>
 <%@ page contentType="text/html; charset=utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -30,7 +17,7 @@
 	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
-	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
 	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <script type="text/javaScript" language="javascript">
@@ -190,7 +177,10 @@ function fn_egov_delete_QustnrQestnManage(){
                                     <div class="left_col btn3">
                                         <form name="formDelete" action="<c:url value='/uss/olp/qqm/EgovQustnrQestnManageDetail.do'/>" method="post">
                                         <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                        	<%-- 등록자 본인에게만 노출 --%>
+                                        	<c:if test="${ownerAt == 'Y'}">
                                         	<a href="#LINK" class="btn btn_skyblue_h46 w_100" onclick="fn_egov_delete_QustnrQestnManage(); return false;"><spring:message code="button.delete" /></a><!-- 삭제 -->
+                                        	</c:if>
                                         	<input name="qestnrQesitmId" type="hidden" value="${resultList[0].qestnrQesitmId}" />
                                         	<input name="cmd" type="hidden" value="del" />
                                         </form>
@@ -199,7 +189,10 @@ function fn_egov_delete_QustnrQestnManage(){
                                     <div class="right_col btn1">
                                         <form name="formUpdt" action="<c:url value='/uss/olp/qqm/EgovQustnrQestnManageModify.do'/>" method="post" style="display: inline;">
                                         <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                        	<%-- 등록자 본인에게만 노출 --%>
+                                        	<c:if test="${ownerAt == 'Y'}">
                                         	<a href="#LINK" class="btn btn_blue_46 w_100" onclick="fn_egov_modify_QustnrQestnManage(); return false;"><spring:message code="button.update" /></a><!-- 저장 -->
+                                        	</c:if>
                                         	<c:if test="${qustnrQestnManageVO.searchMode == 'Y'}">
                                         		<input name="qestnrTmplatId" type="hidden" value="${qustnrQestnManageVO.qestnrTmplatId}"/>
                                         		<input name="qestnrId" type="hidden" value="${qustnrQestnManageVO.qestnrId}"/>

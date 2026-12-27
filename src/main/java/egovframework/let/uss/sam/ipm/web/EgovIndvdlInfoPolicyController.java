@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import egovframework.com.cmm.util.EgovOwnerAuthUtil;
 import egovframework.com.cmm.ComDefaultVO;
 import egovframework.com.cmm.EgovMessageSource;
 import egovframework.com.cmm.LoginVO;
@@ -23,18 +24,14 @@ import jakarta.validation.Valid;
 
 /**
  * 개인정보보호정책를 처리하는 Controller Class 구현
+ *
+ * <pre>
+ * 2009.07.03 장동한 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
+ *
  * @author 공통서비스 장동한
  * @since 2009.07.03
- * @version 1.0
- * @see <pre>
- * &lt;&lt; 개정이력(Modification Information) &gt;&gt;
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.07.03  장동한          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- * </pre>
  */
 @Controller
 public class EgovIndvdlInfoPolicyController {
@@ -53,10 +50,6 @@ public class EgovIndvdlInfoPolicyController {
 
     /**
      * 개인정보보호정책 목록을 조회한다.
-     * @param searchVO
-     * @param commandMap
-     * @param indvdlInfoPolicy
-     * @param model
      * @return "/uss/sam/ipm/EgovOnlinePollList"
      */
     @SuppressWarnings("unused")
@@ -94,11 +87,6 @@ public class EgovIndvdlInfoPolicyController {
 
     /**
      * 개인정보보호정책 목록을 상세조회 조회한다.
-     * @param searchVO
-     * @param indvdlInfoPolicy
-     * @param commandMap
-     * @param model
-     * @return
      *         "/uss/sam/ipm/EgovOnlinePollDetail"
      */
     @RequestMapping(value = "/uss/sam/ipm/detailIndvdlInfoPolicy.do")
@@ -112,11 +100,15 @@ public class EgovIndvdlInfoPolicyController {
         String sCmd = commandMap.get("cmd") == null ? "" : (String) commandMap.get("cmd");
 
         if (sCmd.equals("del")) {
+            // 등록자 본인만 삭제 가능
+            assertIndvdlInfoPolicyOwner(indvdlInfoPolicy);
             egovIndvdlInfoPolicyService.deleteIndvdlInfoPolicy(indvdlInfoPolicy);
             sLocationUrl = "forward:/uss/sam/ipm/listIndvdlInfoPolicy.do";
         } else {
             IndvdlInfoPolicy indvdlInfoPolicyVO = egovIndvdlInfoPolicyService.selectIndvdlInfoPolicyDetail(indvdlInfoPolicy);
             model.addAttribute("indvdlInfoPolicy", indvdlInfoPolicyVO);
+            // 수정/삭제 버튼은 등록자 본인에게만 노출
+            model.addAttribute("ownerAt", EgovOwnerAuthUtil.ownerAt(indvdlInfoPolicyVO == null ? null : indvdlInfoPolicyVO.getFrstRegisterId()));
         }
 
         return sLocationUrl;
@@ -124,12 +116,6 @@ public class EgovIndvdlInfoPolicyController {
 
     /**
      * 개인정보보호정책를 수정한다.
-     * @param searchVO
-     * @param commandMap
-     * @param indvdlInfoPolicy
-     * @param bindingResult
-     * @param model
-     * @return
      *         "/uss/sam/ipm/EgovOnlinePollUpdt"
      */
     @RequestMapping(value = "/uss/sam/ipm/updtIndvdlInfoPolicy.do")
@@ -149,6 +135,9 @@ public class EgovIndvdlInfoPolicyController {
         LoginVO loginVO = (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser();
 
         String sLocationUrl = "/uss/sam/ipm/EgovIndvdlInfoPolicyUpdt";
+
+        // 등록자 본인만 수정 가능
+        assertIndvdlInfoPolicyOwner(indvdlInfoPolicy);
 
         String sCmd = commandMap.get("cmd") == null ? "" : (String) commandMap.get("cmd");
 
@@ -179,12 +168,6 @@ public class EgovIndvdlInfoPolicyController {
 
     /**
      * 개인정보보호정책를 등록한다.
-     * @param searchVO
-     * @param commandMap
-     * @param indvdlInfoPolicy
-     * @param bindingResult
-     * @param model
-     * @return
      *         "/uss/sam/ipm/EgovOnlinePollRegist"
      */
     @RequestMapping(value = "/uss/sam/ipm/registIndvdlInfoPolicy.do")
@@ -229,5 +212,11 @@ public class EgovIndvdlInfoPolicyController {
         return sLocationUrl;
     }
 
-
+    /**
+     * 개인정보보호정책의 등록자 본인 여부를 검증한다.
+     */
+    private void assertIndvdlInfoPolicyOwner(IndvdlInfoPolicy indvdlInfoPolicy) {
+        IndvdlInfoPolicy existing = egovIndvdlInfoPolicyService.selectIndvdlInfoPolicyDetail(indvdlInfoPolicy);
+        EgovOwnerAuthUtil.assertOwner(existing == null ? null : existing.getFrstRegisterId());
+    }
 }

@@ -1,16 +1,4 @@
-<%--
-  Class Name : EgovBoardUseInfInqire.jsp
-  Description :  게시판  사용정보  조회화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.04.02   이삼섭          최초 생성
-     2011.08.31  JJY       경량환경 버전 생성
- 
-    author   : 공통서비스 개발팀 이삼섭
-    since    : 2009.04.02
---%>
+<%-- EgovBoardUseInfInqire.jsp : 게시판  사용정보  조회화면 (2009.04.02 이삼섭) --%>
 <%@ page language="java" contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -28,7 +16,7 @@
 	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
-	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
 	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <script type="text/javascript" src="<c:url value="/js/EgovValidation.js"/>"></script>
@@ -171,7 +159,10 @@
                                     </div>
 
                                     <div class="right_col btn1">
+                                        <%-- 저장 버튼은 등록자 본인에게만 노출 --%>
+                                        <c:if test="${ownerAt == 'Y'}">
                                         <a href="<c:url value='/cop/com/updateBBSUseInf.do'/>" class="btn btn_blue_46 w_100" onclick="fn_egov_updt_bbsUseInf(); return false;">저장</a><!-- 저장 -->
+                                        </c:if>
                                         <a href="<c:url value='/cop/com/selectBBSUseInfs.do'/>" class="btn btn_blue_46 w_100" onclick="fn_egov_select_bbsUseInfs(); return false;">목록</a><!-- 목록 -->
                                     </div>
                                 </div>

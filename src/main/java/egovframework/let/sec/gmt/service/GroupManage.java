@@ -6,20 +6,14 @@ import egovframework.com.cmm.ComDefaultVO;
 
 /**
  * 그룹관리에 대한 model 클래스를 정의한다.
- * @author 공통서비스 개발팀 이문준
- * @since 2009.06.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *   
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.20  이문준          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성 
- *
+ * 2009.03.20 이문준 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 이문준
+ * @since 2009.06.01
  */
 
 public class GroupManage extends ComDefaultVO {
@@ -48,6 +42,10 @@ public class GroupManage extends ComDefaultVO {
 	 * 그룹설명
 	 */
 	private String groupDc;
+	/**
+	 * 최초등록자ID
+	 */
+	private String frstRegisterId;
 	
 	/**
 	 * groupManage attribute 를 리턴한다.
@@ -118,5 +116,20 @@ public class GroupManage extends ComDefaultVO {
 	 */
 	public void setGroupDc(String groupDc) {
 		this.groupDc = groupDc;
+	}
+
+	/**
+	 * frstRegisterId attribute 를 리턴한다.
+	 * @return String
+	 */
+	public String getFrstRegisterId() {
+		return frstRegisterId;
+	}
+	/**
+	 * frstRegisterId attribute 값을 설정한다.
+	 * @param frstRegisterId String
+	 */
+	public void setFrstRegisterId(String frstRegisterId) {
+		this.frstRegisterId = frstRegisterId;
 	}
 }

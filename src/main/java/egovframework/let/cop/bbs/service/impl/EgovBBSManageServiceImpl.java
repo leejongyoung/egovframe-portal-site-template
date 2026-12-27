@@ -21,20 +21,14 @@ import jakarta.annotation.Resource;
 
 /**
  * 게시물 관리를 위한 서비스 구현 클래스
- * @author 공통 서비스 개발팀 한성곤
- * @since 2009.03.19
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
+ * 2009.03.19 이삼섭 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
  *
- *   수정일      수정자          수정내용
- *  -------    --------    ---------------------------
- *  2009.03.19  이삼섭          최초 생성
- *  2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- *  </pre>
+ * @author 공통 서비스 개발팀 한성곤
+ * @since 2009.03.19
  */
 @Service("EgovBBSManageService")
 public class EgovBBSManageServiceImpl extends EgovAbstractServiceImpl implements EgovBBSManageService {
@@ -57,13 +51,19 @@ public class EgovBBSManageServiceImpl extends EgovAbstractServiceImpl implements
 	prepareManagerFlag(board);
 	FileVO fvo = new FileVO();
 
-	fvo.setAtchFileId(board.getAtchFileId());
+	// 첨부파일 ID는 요청 값이 아니라 저장된 게시물에서 조회한다.
+	// (요청 값을 쓰면 삭제된 게시물의 첨부가 정리되지 않고 남거나, 다른 게시물의 첨부가 사용중지될 수 있다)
+	BoardVO key = new BoardVO();
+	key.setBbsId(board.getBbsId());
+	key.setNttId(board.getNttId());
+	BoardVO stored = bbsMngDAO.selectBoardArticle(key);
+	fvo.setAtchFileId(stored == null ? null : stored.getAtchFileId());
 
 	board.setNttSj("이 글은 작성자에 의해서 삭제되었습니다.");
 
 	bbsMngDAO.deleteBoardArticle(board);
 
-	if (!"".equals(fvo.getAtchFileId()) || fvo.getAtchFileId() != null) {
+	if (fvo.getAtchFileId() != null && !fvo.getAtchFileId().trim().isEmpty()) {
 	    fileService.deleteAllFileInf(fvo);
 	}
     }
@@ -193,9 +193,6 @@ public class EgovBBSManageServiceImpl extends EgovAbstractServiceImpl implements
 
     /**
      * 방명록에 대한 패스워드를 조회 한다.
-     *
-     * @param board
-     * @return
      */
     public String getPasswordInf(Board board) {
 	return bbsMngDAO.getPasswordInf(board);

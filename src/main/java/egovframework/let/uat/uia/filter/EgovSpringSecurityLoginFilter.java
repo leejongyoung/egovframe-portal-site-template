@@ -26,8 +26,11 @@ import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * 로그인 폼(id/password)을 검증한 뒤 Spring Security 폼 파라미터(username/uniqId)로 변환하는 브리지 필터.
- * 비밀번호 검증 없이 Spring Security 인증 컨텍스트가 생성되는 것을 방지한다.
+ * 로그인 폼(id/password/userSe)을 Spring Security 폼 로그인 파라미터(username/password)로 변환하는 브리지 필터.
+ * <p>
+ * 회원 상태(승인 여부)와 BCrypt 비밀번호를 사전 확인한 뒤 username 을 USER_SE + ID 로 바꿔 전달하며,
+ * 최종 인증·권한 부여는 Spring Security(DaoAuthenticationProvider + BCryptPasswordEncoder)가 수행한다.
+ * </p>
  */
 @Component("egovSpringSecurityLoginFilter")
 public class EgovSpringSecurityLoginFilter extends OncePerRequestFilter {
@@ -36,6 +39,13 @@ public class EgovSpringSecurityLoginFilter extends OncePerRequestFilter {
 
 	private static final String LOGIN_PATH = "/uat/uia/egovLoginUsr.do";
 	private static final String ACTION_LOGIN_PATH = "/uat/uia/actionLogin.do";
+
+	/**
+	 * 회원 상태·비밀번호 사전 확인을 통과한 요청에만 설정하는 요청 속성. 클라이언트가 지정할 수 없는 서버 측 값이다.
+	 * Spring Security 폼 로그인 필터는 이 속성이 있는 요청만 인증한다({@link egovframework.com.cmm.EgovCsrfSecurityConfig}).
+	 * 경로 표기를 바꿔(예: 퍼센트 인코딩 {@code /uat/uia/%61ctionLogin.do}) 이 필터를 건너뛴 요청은 인증되지 않는다.
+	 */
+	public static final String VERIFIED_LOGIN_ATTRIBUTE = EgovSpringSecurityLoginFilter.class.getName() + ".VERIFIED";
 
 	@Resource(name = "loginService")
 	private EgovLoginService loginService;
@@ -79,15 +89,13 @@ public class EgovSpringSecurityLoginFilter extends OncePerRequestFilter {
 			}
 
 			String securityUser = resultVO.getUserSe().concat(resultVO.getId());
-			String securityPass = password;
-			if (!StringUtils.hasText(securityPass)) {
-				LOGGER.warn("Login succeeded but uniqId is empty for user {}", securityUser);
-				forwardLoginFailure(request, response);
-				return;
+			HttpServletRequest wrapped = new LoginFormSpringSecurityParameterWrapper(request, securityUser, password);
+			request.setAttribute(VERIFIED_LOGIN_ATTRIBUTE, Boolean.TRUE);
+			try {
+				filterChain.doFilter(wrapped, response);
+			} finally {
+				request.removeAttribute(VERIFIED_LOGIN_ATTRIBUTE);
 			}
-
-			HttpServletRequest wrapped = new LoginFormSpringSecurityParameterWrapper(request, securityUser, securityPass);
-			filterChain.doFilter(wrapped, response);
 
 			var session = request.getSession(false);
 			if (session != null && !Boolean.TRUE.equals(EgovUserDetailsHelper.isAuthenticated())) {
