@@ -2,7 +2,7 @@
 
 [![eGovFrame](https://img.shields.io/badge/eGovFrame-5.1.0-134F8C?labelColor=white&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNzMuMjgyIDE3My4yODIiPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xNzMuMjgyIDg2LjY1YzAgNDcuODQ0LTM4Ljc5NCA4Ni42MzItODYuNjQ2IDg2LjYzMkMzOC43OTkgMTczLjI4MiAwIDEzNC40OTQgMCA4Ni42NSAwIDM4Ljc4OCAzOC43OTkgMCA4Ni42MzYgMGM0Ny44NTIgMCA4Ni42NDYgMzguNzg4IDg2LjY0NiA4Ni42NSIvPjxwYXRoIGZpbGw9IiMwMDM3NjQiIGQ9Ik0xMjcuMzg5IDgwLjU5OGMtMTMuNzkxLTkuMzY1LTMxLjQzOS01LjU0Mi00MC43MTcgOC41MzMtNy43MiAxMS43NjctMTkuNDA1IDEzLjIzNS0yMy45MDYgMTMuMjM1LTE0Ljc1MSAwLTI0LjgyNC0xMC4zNjctMjcuODE4LTIxLjA5NWgtLjAxYy0uMDM5LS4xMDgtLjA1OS0uMi0uMDktLjMwNy0uMDI1LS4xMi0uMDU2LS4yMzMtLjA4OS0uMzY2LTEuMTc3LTQuNDY3LTEuNDY3LTYuNjA5LTEuNDY3LTExLjM2OCAwLTI1LjY1IDI2LjMyMS01NC4yMTMgNjQuMjE1LTU0LjIxMyAzOC44MjkgMCA2MS4wNSAyOS41NDUgNjYuNzggNDUuOTc5LS4xMDctLjI5NS0uMjA5LS41ODEtLjI5MS0uODc3LTExLjAxNS0zMi4xMjUtNDEuNDc0LTU1LjIxNi03Ny4zNTctNTUuMjE2LTQ1LjEzIDAtODEuNzI5IDM2LjU5LTgxLjcyOSA4MS43MzkgMCA0MC4zNTEgMjkuMTA4IDc0Ljg5MSA2OS40NzkgNzQuODkxIDMyLjE5NyAwIDUzLjg0Mi0xOC4wNTIgNjMuNzU3LTQyLjkzIDUuNDUtMTMuNjE0IDEuNTk1LTI5LjYwNS0xMC43NTctMzguMDA1Ii8%2BPHBhdGggZmlsbD0iI2U0MDMyZSIgZD0iTTE2NC43ODggNjIuNTg5Yy00Ljc3Ny0xNi4wMjYtMjcuMTUzLTQ3LjU3MS02Ny4yODItNDcuNTcxLTM3Ljg5NCAwLTY0LjIxNCAyOC41NjMtNjQuMjE0IDU0LjIxMiAwIDQuNzU5LjI5IDYuOTAxIDEuNDY2IDExLjM2OC0uNDg5LTEuOTUxLS43NC0zLjkwOC0uNzQtNS44MjMgMC0yNi43MjEgMjYuNzQxLTQ1LjIyNyA1NC4yNDgtNDUuMjI3IDM3LjIxOCAwIDY3LjM4OCAzMC4xNzQgNjcuMzg4IDY3LjM5IDAgMjkuMTczLTE2Ljc4NSA1NC40MzctNDEuMTc5IDY2LjU2NXYuMDIzYzMxLjQ1NS0xMS4zOTEgNTMuOTA4LTQxLjUxMiA1My45MDgtNzYuODg0IDAtOC4zNzgtMS4xMjctMTUuNzU5LTMuNTk1LTI0LjA1MyIvPjwvc3ZnPg%3D%3D)](https://www.egovframe.go.kr)
 [![Java](https://img.shields.io/badge/Java-17-007396?logo=openjdk&logoColor=white)](https://openjdk.org/)
-[![Spring Framework](https://img.shields.io/badge/Spring%20Framework-6.2.19--egov.2-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-framework)
+[![Spring Framework](https://img.shields.io/badge/Spring%20Framework-7.1.1-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-framework)
 [![jQuery](https://img.shields.io/badge/jQuery-3.7.1-0769AD?logo=jquery&logoColor=white)](https://jquery.com/)
 [![maven](https://img.shields.io/badge/Maven-C71A36?logo=apache-maven&logoColor=white)](https://maven.apache.org/)
 ![workflow](https://github.com/eGovFramework/egovframe-portal-site-template/actions/workflows/maven.yml/badge.svg)
@@ -88,22 +88,22 @@
 
 | 항목 | 버전 |
 | :--- | :--- |
-| JDK | 17 |
-| Jakarta EE | 9 (Servlet 5.0, JSP 3.0) |
+| JDK | 17·21·25 (`--release 17`) |
+| Jakarta EE | 11 (Servlet 6.1, JSP 4.0, JSTL 3.0) |
 | 표준프레임워크 실행환경 | 5.1.0 (`egovframe-web-config-parent`) |
-| Spring Framework | 6.2.19-egov.2 |
-| Spring Security | 6.5.11-egov.2 (`egovframe-rte-fdl-security`) |
-| MyBatis / MyBatis-Spring | 3.5.19 / 3.0.6 |
-| Bean Validation | Jakarta Validation 3.0 / Hibernate Validator 7.0.5.Final |
+| Spring Boot BOM | 4.2.1 (기본), 4.1.4 (비교) |
+| Spring Framework / Security / JUnit Jupiter | 7.1.1 / 7.2.1 / 6.1.3 (비교: 7.0.12 / 7.1.4 / 6.0.3) |
+| MyBatis / MyBatis-Spring | 3.5.19 / 4.1.0 |
+| Bean Validation | Jakarta Validation 3.1 / Hibernate Validator 9.1.6.Final |
 | 로깅 | SLF4J 2.0.20 + Log4j2 2.26.1, log4jdbc 1.2 (SQL 로그) |
-| 커넥션 풀 | HikariCP 6.3.3 |
+| 커넥션 풀 | HikariCP 7.1.0 |
 | Maven | 3.9 이상 |
-| WAS | Tomcat 10.1 (Docker 이미지 기준) |
-| DB | HSQLDB 2.7.4 인메모리(기본), MySQL 8.4 LTS(컨테이너 선택 구성) |
+| WAS | Tomcat 11 (Docker 이미지 기준) |
+| DB | HSQLDB 2.7.3 인메모리(기본), MySQL 8.4 LTS(컨테이너 선택 구성) |
 
 ## 의존성 구성
 
-라이브러리 버전은 `egovframe-web-config-parent` 5.1.0(및 `egovframe-rte-root` BOM)이 관리하며, `pom.xml` 에는 parent 가 관리하지 않는 HikariCP·AssertJ 버전만 선언합니다.
+이 포크는 Spring Boot BOM을 `egovframe-web-config-parent`보다 우선 적용합니다. Boot 실행 앱이 아닌 외장 Tomcat용 WAR이며, 표준프레임워크의 공식 지원 조합을 뜻하지 않습니다.
 WAR 에는 실제로 사용하는 라이브러리만 포함되도록 아래와 같이 정리되어 있습니다.
 
 | 구분 | 내용 |
@@ -111,9 +111,9 @@ WAR 에는 실제로 사용하는 라이브러리만 포함되도록 아래와 �
 | 제외(exclusion) | `egovframe-rte-ptl-reactive` → `spring-webflux` (전이되는 `reactor-core` 도 함께 제외됨, `@EgovNullCheck` 검증 애노테이션만 사용) |
 | | `egovframe-rte-psl-dataaccess` → `ibatis-sqlmap` (iBatis 2 미사용, MyBatis 만 사용) |
 | | `mysql-connector-j` → `protobuf-java` (X DevAPI 전용) |
-| | `commons-logging` (`jcl-over-slf4j`·`spring-jcl` 과 클래스 중복) |
+| | `jcl-over-slf4j` (`commons-logging`과 클래스 중복) |
 | runtime 스코프 | Log4j2 구현체, log4jdbc, HikariCP, JDBC 드라이버, Hibernate Validator, JSTL 구현체 (설정 파일·JSP 에서만 참조) |
-| provided 스코프 | Servlet·JSP API (WAS 제공), Lombok |
+| provided 스코프 | Servlet·JSP·EL API (WAS 제공), Lombok |
 | test 스코프 | JUnit Jupiter, Spring Test, AssertJ, Selenium ChromeDriver, Jakarta EL 구현체 |
 
 - 사용하지 않는 DB 드라이버(PostgreSQL 등)는 `pom.xml` 에서 제거해 WAR 크기를 더 줄일 수 있습니다.
@@ -223,17 +223,17 @@ Globals.Url = jdbc:log4jdbc:mysql://127.0.0.1:3306/pst
 mvn clean package
 ```
 
-`target/egovframe-template-portal-5.1.0.war` 가 생성되며, Tomcat 10.1 등 Jakarta EE 9 이상을 지원하는 WAS에 배포합니다.
+`target/egovframe-template-portal-5.1.0.war`가 생성되며, Tomcat 11 등 Servlet 6.1과 JSP 4.0을 지원하는 WAS에 배포합니다.
 
 | 명령 | 용도 |
 | :--- | :--- |
-| `mvn test -DskipTests=false` | 단위 테스트 실행 (기본 빌드는 테스트 생략) |
+| `mvn test` | 단위 테스트 실행 |
 | `mvn pmd:check` | PMD 정적 분석 |
 | `mvn javadoc:javadoc` | JavaDoc 생성 (빌드 시간 단축을 위해 `package` 단계에서는 생성하지 않음) |
 
 ### 3. Eclipse(표준프레임워크 개발환경)에서 실행
 
-1. **Servers** 탭에서 마우스 우클릭 후 **New > Server** 로 Tomcat 10.1 서버를 추가한다.
+1. **Servers** 탭에서 마우스 우클릭 후 **New > Server** 로 Tomcat 11 서버를 추가합니다.
 2. [템플릿 구성 및 환경설정](https://www.egovframe.go.kr/wiki/doku.php?id=egovframework:let4:configration) 문서를 참고하여 템플릿 환경설정을 수행한다.
 3. 프로젝트를 마우스 우클릭하고 **Run As > Run on Server** 를 선택한다.
 
@@ -253,7 +253,7 @@ docker compose -f docker-compose.yml -f docker-compose.mysql.yml up -d --build
 ```
 
 - 접속: http://localhost:8080/ (ROOT 컨텍스트)
-- 이미지 구성: Maven 빌드 → WAR 를 `webapps/ROOT` 로 전개 → `tomcat:10.1-jre17` 에서 **비 root 사용자(UID/GID 1000)** 로 실행, `HEALTHCHECK` 포함
+- 이미지 구성: Maven 빌드 → WAR를 `webapps/ROOT`로 전개 → `tomcat:11.0-jre17-temurin`에서 **비 root 사용자(UID/GID 1000)** 로 실행, `HEALTHCHECK` 포함
 - 이미지만 빌드: `docker build -t egovframe-portal-site-template:5.1.0 .`
 - `globals.properties` 의 모든 값은 환경변수로 덮어쓸 수 있습니다. 환경변수명은 키를 대문자로 바꾸고 `.` 을 `_` 로 치환합니다 (예: `Globals.DbType` → `GLOBALS_DBTYPE`). `-DGlobals.DbType=mysql` 같은 JVM 시스템 프로퍼티도 사용할 수 있습니다. 외부 DB 를 쓸 때는 `GLOBALS_HSQL_AUTOINIT=false` 로 HSQL 자동 적재를 끕니다.
 
@@ -298,11 +298,16 @@ kubectl port-forward service/egovframe-portal-site-template 8080:8080
 
 ## 테스트
 
-기본 빌드는 테스트를 생략합니다(`pom.xml` 의 `skipTests` 속성). 테스트는 아래와 같이 실행합니다.
+기본 빌드에서 단위 테스트를 실행합니다. JDK 17·21·25에서 비교하려는 BOM 버전을 지정할 수 있습니다.
 
 ```bash
-mvn test -DskipTests=false
+mvn test
+mvn -B -ntp -Dspring-boot.version=4.1.4 verify
+mvn -B -ntp -Dspring-boot.version=4.2.1 verify
 ```
 
-`src/test` 에는 매퍼 SQL 구문·DB별 변형 검증, 검증 메시지 키, BCrypt 로그인·기초 데이터 해시 검증, 로그인 사전 확인 우회 방지(`EgovLoginBridgeBypassTest`), 멀티파트 리졸버 배선(`MultipartResolverWiringTest`), 유틸리티, 컨트롤러 단위 테스트가 있으며(HSQL 인메모리 사용), Selenium 통합 테스트(`EgovLoginControllerSeleniumIT`)는 failsafe 플러그인으로 `mvn verify -DskipTests=false` 실행 시에만 수행되며, WebDriver가 없으면 자동으로 건너뜁니다.
-상단 workflow 배지는 원본 GitHub 저장소 기준이며, 이 디렉터리에는 `.github/workflows` 가 포함되어 있지 않습니다.
+`src/test`에서는 매퍼 SQL 구문·DB별 변형, 검증 메시지 키, BCrypt 로그인·기초 데이터 해시, 로그인 사전 확인 우회 방지(`EgovLoginBridgeBypassTest`), 멀티파트 리졸버 배선(`MultipartResolverWiringTest`), 유틸리티와 컨트롤러를 검증합니다.
+
+`verify`에서 Selenium 로그인(`EgovLoginControllerSeleniumIT`)까지 확인하려면 Chrome과 실행 중인 Tomcat 11이 필요합니다. `-Dtest.baseUrl=http://localhost:8080`처럼 배포 주소를 지정하면 WebDriver나 서버에 연결하지 못할 때 실패합니다. 주소를 생략하면 같은 기본 주소를 사용하되 환경이 없을 때만 건너뜁니다. CI에서는 WAR를 ROOT로 배포하고 주소를 지정해 로그인을 반드시 검증합니다.
+
+상단 workflow 배지는 원본 저장소 기준입니다. 포크의 JDK·BOM 조합별 결과는 포크의 Actions에서 확인합니다.

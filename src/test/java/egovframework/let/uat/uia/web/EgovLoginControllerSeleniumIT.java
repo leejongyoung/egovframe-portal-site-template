@@ -20,7 +20,7 @@ import lombok.extern.slf4j.Slf4j;
  * [로그인] 셀레늄 통합 테스트 (failsafe {@code *IT}).
  *
  * <p>실행 중인 서버와 ChromeDriver가 필요하므로 {@code mvn test}에서는 실행되지 않고
- * {@code mvn verify}에서만 실행된다. 환경이 없으면 실패가 아니라 건너뛴다.</p>
+ * {@code mvn verify}에서만 실행된다. {@code -Dtest.baseUrl}을 지정하면 환경이 없어도 건너뛰지 않는다.</p>
  *
  * @author 이백행
  * @since 2024-08-31
@@ -28,6 +28,8 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 class EgovLoginControllerSeleniumIT {
+
+	private static final String BASE_URL = System.getProperty("test.baseUrl", "http://localhost:8080");
 
 	/**
 	 * 웹 드라이버
@@ -43,6 +45,9 @@ class EgovLoginControllerSeleniumIT {
 			// Edge/Firefox/Safari: EdgeDriver, FirefoxDriver, SafariDriver
 			driver = new ChromeDriver();
 		} catch (WebDriverException e) {
+			if (System.getProperty("test.baseUrl") != null) {
+				throw e;
+			}
 			Assumptions.abort("WebDriver를 실행할 수 없어 테스트를 건너뜁니다.");
 		}
 	}
@@ -58,9 +63,12 @@ class EgovLoginControllerSeleniumIT {
 			log.debug("로그인 화면 이동");
 		}
 		try {
-			driver.get("http://localhost:8080/uat/uia/egovLoginUsr.do");
+			driver.get(BASE_URL + "/uat/uia/egovLoginUsr.do");
 		} catch (WebDriverException e) {
-			Assumptions.abort("WebDriver를 실행할 수 없어 테스트를 건너뜁니다.");
+			if (System.getProperty("test.baseUrl") != null) {
+				throw e;
+			}
+			Assumptions.abort("테스트 서버에 연결할 수 없어 테스트를 건너뜁니다: " + BASE_URL);
 		}
 
 		final JavascriptExecutor executor = (JavascriptExecutor) driver;

@@ -2,7 +2,7 @@
 #########################################################
 # 목적 : egovframe-portal-site-template WAR 를 구동하는 도커 이미지 생성 (멀티 스테이지 빌드)
 #   1단계(build)   : Maven 으로 WAR 빌드 후 ROOT 로 전개 (사전에 mvn package 불필요)
-#   2단계(runtime) : Tomcat 10.1(JRE 17) 에 배포, root 가 아닌 계정(UID/GID 1000)으로 구동
+#   2단계(runtime) : Tomcat 11(JRE 17) 에 배포, root 가 아닌 계정(UID/GID 1000)으로 구동
 #   컨텍스트 경로 : / (ROOT)
 #   DB : 기본 내장 HSQLDB, GLOBALS_* 환경변수 지정 시 외부 DB (globals.properties 보다 우선)
 # 실행방법 : 프로젝트 루트디렉토리에서(Dockerfile 경로) 아래 명령어 실행
@@ -19,15 +19,15 @@ RUN --mount=type=cache,target=/root/.m2 \
     mvn -B -ntp dependency:go-offline
 
 COPY src ./src
-# 내장 HSQL DB 초기화 스크립트 (pom.xml 에서 classpath:/db/hsql 로 패키징)
-COPY DATABASE/hsql ./DATABASE/hsql
+# 모든 DB의 초기 계정 데이터를 테스트하고 HSQL 스크립트만 WAR에 포함한다.
+COPY DATABASE ./DATABASE
 RUN --mount=type=cache,target=/root/.m2 \
-    mvn -B -ntp -DskipTests -Dmaven.javadoc.skip=true -Dpmd.skip=true package && \
+    mvn -B -ntp package && \
     mkdir -p /workspace/ROOT && \
     cd /workspace/ROOT && jar xf /workspace/target/*.war
 
 # ---------- Runtime ----------
-FROM tomcat:10.1-jre17 AS runtime
+FROM tomcat:11.0-jre17-temurin AS runtime
 
 LABEL org.opencontainers.image.title="egovframe-portal-site-template" \
       org.opencontainers.image.version="5.1.0" \
