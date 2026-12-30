@@ -175,9 +175,8 @@
 
 
 									<!-- 파일 첨부 시작 -->
-                                    <div class="board_attach">
-                                    
-                                    	<c:if test="${not empty result.atchFileId}">
+                                    <c:if test="${showAttachments}">
+                                        <div class="board_attach">
                                     	
 				          					<c:if test="${result.bbsAttrbCode == 'BBSA02'}">
 	                                        <dl>
@@ -199,9 +198,8 @@
 	                                            </dd>
 	                                        </dl>
 	                                        
-	                                    </c:if>
-                                        
-                                    </div>
+                                        </div>
+                                    </c:if>
                                     <!-- /파일 첨부 끝 -->
 
 									<!-- 버튼 시작 -->
